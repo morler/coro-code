@@ -1,6 +1,7 @@
 //! Base tool traits and structures
 
 use crate::error::{Result, ToolError};
+use crate::tools::permission::PermissionManager;
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -86,6 +87,7 @@ pub struct ToolExample {
 /// Tool executor that manages tool execution
 pub struct ToolExecutor {
     tools: HashMap<String, Box<dyn Tool>>,
+    permission_manager: Option<PermissionManager>,
 }
 
 impl ToolCall {
@@ -177,7 +179,21 @@ impl ToolExecutor {
     pub fn new() -> Self {
         Self {
             tools: HashMap::new(),
+            permission_manager: None,
         }
+    }
+
+    /// Create a new tool executor with permissions
+    pub fn with_permissions(permission_manager: PermissionManager) -> Self {
+        Self {
+            tools: HashMap::new(),
+            permission_manager: Some(permission_manager),
+        }
+    }
+
+    /// Set permission manager
+    pub fn set_permission_manager(&mut self, permission_manager: PermissionManager) {
+        self.permission_manager = Some(permission_manager);
     }
 
     /// Register a tool
@@ -197,6 +213,16 @@ impl ToolExecutor {
 
     /// Execute a tool call
     pub async fn execute(&self, call: ToolCall) -> Result<ToolResult> {
+        // Check permissions if enabled
+        if let Some(permission_manager) = &self.permission_manager {
+            if !permission_manager.is_tool_allowed(&call.name) {
+                return Ok(ToolResult::error(
+                    &call.id,
+                    &format!("Tool '{}' is not allowed by permission configuration", call.name)
+                ));
+            }
+        }
+
         let tool = self
             .get_tool(&call.name)
             .ok_or_else(|| ToolError::NotFound {

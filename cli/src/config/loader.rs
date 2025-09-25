@@ -9,6 +9,7 @@
 
 use anyhow::{anyhow, Context, Result};
 use coro_core::{ModelParams, Protocol, ResolvedLlmConfig};
+use coro_core::tools::permission::PermissionConfig;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -30,6 +31,9 @@ pub struct RawConfig {
     /// Additional headers (optional)
     #[serde(default)]
     pub headers: HashMap<String, String>,
+    /// Permission configuration (optional)
+    #[serde(default)]
+    pub permissions: PermissionConfig,
 }
 
 /// CLI configuration loader
@@ -284,6 +288,7 @@ impl CliConfigLoader {
             model,
             params: ModelParams::default(),
             headers: HashMap::new(),
+            permissions: PermissionConfig::default(),
         })
     }
 
@@ -386,6 +391,39 @@ impl CliConfigLoader {
             .map_err(|e| anyhow!("Configuration validation failed: {}", e))?;
 
         Ok(resolved)
+    }
+
+    /// Load raw configuration including permissions
+    pub async fn load_raw(&self) -> Result<RawConfig> {
+        // Step 1: Find and load base configuration
+        let mut config = if let Some(override_path) = &self.config_override {
+            // Use explicit config override
+            self.load_from_path(override_path).await.with_context(|| {
+                format!(
+                    "Failed to load config from override path: {}",
+                    override_path.display()
+                )
+            })?
+        } else {
+            // Search in priority order
+            self.search_and_load().await?
+        };
+
+        // Step 2: Apply flag overrides
+        if let Some(protocol) = &self.protocol_override {
+            config.protocol = protocol.clone();
+        }
+        if let Some(api_key) = &self.api_key_override {
+            config.api_key = api_key.clone();
+        }
+        if let Some(base_url) = &self.base_url_override {
+            config.base_url = Some(base_url.clone());
+        }
+        if let Some(model) = &self.model_override {
+            config.model = model.clone();
+        }
+
+        Ok(config)
     }
 }
 
