@@ -109,7 +109,8 @@ impl AgentCore {
     /// Export the current context to formatted JSON
     pub fn export_context_json(&self) -> Result<String> {
         let snap = self.export_context_snapshot()?;
-        snap.to_json()}
+        snap.to_json()
+    }
 
     /// Export the current context to a file
     pub fn export_context_to_file<P: AsRef<Path>>(&self, path: P) -> Result<()> {
@@ -282,7 +283,7 @@ impl AgentCore {
             _ = cancel_reg.cancelled() => {
                 // Step was cancelled
                 let _ = self.output.normal("⏹ Task interrupted by user").await;
-                return Err("Task interrupted by user".into());
+                Err("Task interrupted by user".into())
             }
             result = self.execute_step_inner(step, project_path) => {
                 result

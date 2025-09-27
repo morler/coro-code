@@ -339,8 +339,18 @@ mod tests {
 
     #[tokio::test]
     async fn test_simple_command() {
-        let options = CommandOptions::default();
-        let result = execute_command("echo 'Hello, World!'", options)
+        let options = CommandOptions {
+            shell: Some(if cfg!(windows) { "cmd" } else { "sh" }.to_string()),
+            ..Default::default()
+        };
+        let result = execute_command(
+            if cfg!(windows) { 
+                "echo Hello, World!" 
+            } else { 
+                "echo 'Hello, World!'" 
+            }, 
+            options
+        )
             .await
             .unwrap();
 
@@ -352,11 +362,19 @@ mod tests {
     #[tokio::test]
     async fn test_command_timeout() {
         let options = CommandOptions {
+            shell: Some(if cfg!(windows) { "cmd" } else { "sh" }.to_string()),
             timeout_seconds: Some(1),
             ..Default::default()
         };
 
-        let result = execute_command("sleep 5", options).await.unwrap();
+        let result = execute_command(
+            if cfg!(windows) { 
+                "timeout /t 5 > nul" 
+            } else { 
+                "sleep 5" 
+            }, 
+            options
+        ).await.unwrap();
 
         assert!(result.timed_out);
         assert_eq!(result.exit_code, -1);

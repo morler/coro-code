@@ -130,7 +130,14 @@ mod integration_tests {
 
         // Check that insertion text is absolute path
         let insertion_text = main_result.get_insertion_text();
+        #[cfg(unix)]
         assert!(insertion_text.starts_with("/"));
+        #[cfg(windows)]
+        assert!(
+            insertion_text.starts_with(r"C:\")
+                || insertion_text.starts_with(r"D:\")
+                || insertion_text.starts_with("\\\\")
+        );
         assert!(insertion_text.ends_with("main.rs"));
         assert!(insertion_text.contains(&project_path.to_string_lossy().to_string()));
 
