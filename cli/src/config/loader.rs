@@ -8,8 +8,8 @@
 //! 5. Environment variables only (no files)
 
 use anyhow::{anyhow, Context, Result};
-use coro_core::{ModelParams, Protocol, ResolvedLlmConfig};
 use coro_core::tools::permission::PermissionConfig;
+use coro_core::{ModelParams, Protocol, ResolvedLlmConfig};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};

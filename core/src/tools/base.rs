@@ -218,7 +218,10 @@ impl ToolExecutor {
             if !permission_manager.is_tool_allowed(&call.name) {
                 return Ok(ToolResult::error(
                     &call.id,
-                    &format!("Tool '{}' is not allowed by permission configuration", call.name)
+                    &format!(
+                        "Tool '{}' is not allowed by permission configuration",
+                        call.name
+                    ),
                 ));
             }
         }

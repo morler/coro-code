@@ -227,12 +227,12 @@ struct AnthropicUsage {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::llm::{MessageContent, FunctionDefinition};
+    use crate::llm::{FunctionDefinition, MessageContent};
     use serde_json::json;
     use std::collections::HashMap;
 
     fn create_test_config() -> ResolvedLlmConfig {
-        use crate::config::{Protocol};
+        use crate::config::Protocol;
         ResolvedLlmConfig {
             protocol: Protocol::Anthropic,
             api_key: "test-key".to_string(),
@@ -283,7 +283,10 @@ mod tests {
         assert_eq!(request.model, "claude-3-sonnet-20240229");
         assert_eq!(request.max_tokens, 4096);
         assert_eq!(request.temperature, 0.5);
-        assert_eq!(request.system, Some("You are a helpful assistant".to_string()));
+        assert_eq!(
+            request.system,
+            Some("You are a helpful assistant".to_string())
+        );
         assert_eq!(request.messages.len(), 1);
         assert!(request.tools.is_none());
         assert!(request.stop_sequences.is_none());
@@ -324,7 +327,9 @@ mod tests {
             },
         };
 
-        let request = client.build_request(messages, Some(vec![tool]), None).unwrap();
+        let request = client
+            .build_request(messages, Some(vec![tool]), None)
+            .unwrap();
 
         assert!(request.tools.is_some());
         let tools = request.tools.unwrap();

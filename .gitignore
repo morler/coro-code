@@ -45,3 +45,4 @@ coro.json
 .augment
 .edit_backup
 plans.md
+.dmux/

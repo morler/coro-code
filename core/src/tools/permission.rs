@@ -64,7 +64,9 @@ impl PermissionManager {
             return true;
         }
 
-        self.config.directory_blacklist.iter()
+        self.config
+            .directory_blacklist
+            .iter()
             .all(|blocked| !path.starts_with(blocked))
     }
 
@@ -74,7 +76,9 @@ impl PermissionManager {
             return false;
         }
 
-        self.config.dangerous_commands.iter()
+        self.config
+            .dangerous_commands
+            .iter()
             .any(|dangerous| command.contains(dangerous) || tool_name == "bash")
     }
 }

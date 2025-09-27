@@ -200,7 +200,10 @@ mod tests {
     fn test_llm_message_constructors() {
         let system_msg = LlmMessage::system("You are a helpful assistant");
         assert_eq!(system_msg.role, MessageRole::System);
-        assert_eq!(system_msg.get_text(), Some("You are a helpful assistant".to_string()));
+        assert_eq!(
+            system_msg.get_text(),
+            Some("You are a helpful assistant".to_string())
+        );
 
         let user_msg = LlmMessage::user("Hello, world!");
         assert_eq!(user_msg.role, MessageRole::User);
@@ -208,7 +211,10 @@ mod tests {
 
         let assistant_msg = LlmMessage::assistant("Hello! How can I help you?");
         assert_eq!(assistant_msg.role, MessageRole::Assistant);
-        assert_eq!(assistant_msg.get_text(), Some("Hello! How can I help you?".to_string()));
+        assert_eq!(
+            assistant_msg.get_text(),
+            Some("Hello! How can I help you?".to_string())
+        );
     }
 
     #[test]
@@ -216,13 +222,20 @@ mod tests {
         let message = LlmMessage {
             role: MessageRole::Assistant,
             content: MessageContent::MultiModal(vec![
-                ContentBlock::Text { text: "First part".to_string() },
-                ContentBlock::Text { text: "Second part".to_string() },
+                ContentBlock::Text {
+                    text: "First part".to_string(),
+                },
+                ContentBlock::Text {
+                    text: "Second part".to_string(),
+                },
             ]),
             metadata: None,
         };
 
-        assert_eq!(message.get_text(), Some("First part\nSecond part".to_string()));
+        assert_eq!(
+            message.get_text(),
+            Some("First part\nSecond part".to_string())
+        );
     }
 
     #[test]
@@ -232,13 +245,11 @@ mod tests {
 
         let tool_message = LlmMessage {
             role: MessageRole::Assistant,
-            content: MessageContent::MultiModal(vec![
-                ContentBlock::ToolUse {
-                    id: "tool_1".to_string(),
-                    name: "test".to_string(),
-                    input: json!({}),
-                },
-            ]),
+            content: MessageContent::MultiModal(vec![ContentBlock::ToolUse {
+                id: "tool_1".to_string(),
+                name: "test".to_string(),
+                input: json!({}),
+            }]),
             metadata: None,
         };
         assert!(tool_message.has_tool_use());

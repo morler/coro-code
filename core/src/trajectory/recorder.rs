@@ -218,9 +218,9 @@ impl Default for TrajectoryRecorder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::trajectory::{EntryType};
-    use tempfile::tempdir;
+    use crate::trajectory::EntryType;
     use serde_json::json;
+    use tempfile::tempdir;
 
     #[tokio::test]
     async fn test_trajectory_recorder_creation() {
@@ -245,10 +245,13 @@ mod tests {
     async fn test_record_entry() {
         let recorder = TrajectoryRecorder::new();
 
-        let entry = TrajectoryEntry::new(EntryType::TaskStart {
-            task: "Test task".to_string(),
-            agent_config: json!({"type": "test_agent"}),
-        }, 0);
+        let entry = TrajectoryEntry::new(
+            EntryType::TaskStart {
+                task: "Test task".to_string(),
+                agent_config: json!({"type": "test_agent"}),
+            },
+            0,
+        );
 
         recorder.record(entry.clone()).await.unwrap();
         assert_eq!(recorder.entry_count().await, 1);
@@ -262,10 +265,13 @@ mod tests {
     async fn test_clear_entries() {
         let recorder = TrajectoryRecorder::new();
 
-        let entry = TrajectoryEntry::new(EntryType::TaskStart {
-            task: "Test task".to_string(),
-            agent_config: json!({"type": "test_agent"}),
-        }, 0);
+        let entry = TrajectoryEntry::new(
+            EntryType::TaskStart {
+                task: "Test task".to_string(),
+                agent_config: json!({"type": "test_agent"}),
+            },
+            0,
+        );
 
         recorder.record(entry).await.unwrap();
         assert_eq!(recorder.entry_count().await, 1);
@@ -305,8 +311,21 @@ mod tests {
         let recorder = TrajectoryRecorder::with_auto_filename();
 
         let file_path = recorder.file_path().unwrap();
-        assert!(file_path.file_name().unwrap().to_str().unwrap().starts_with("trajectory_"));
-        assert!(file_path.file_name().unwrap().to_str().unwrap().ends_with(".json"));
-        assert_eq!(file_path.parent().unwrap().file_name().unwrap(), "trajectories");
+        assert!(file_path
+            .file_name()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .starts_with("trajectory_"));
+        assert!(file_path
+            .file_name()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .ends_with(".json"));
+        assert_eq!(
+            file_path.parent().unwrap().file_name().unwrap(),
+            "trajectories"
+        );
     }
 }
